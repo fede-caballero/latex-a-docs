@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LaTeX a Google Docs Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-color: #0f172a;
+        --card-bg: rgba(30, 41, 59, 0.7);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --accent: #10b981;
+        --border-color: rgba(255, 255, 255, 0.1);
+    }
+    body {
+        font-family: 'Inter', -apple-system, sans-serif;
+        background: radial-gradient(circle at top right, #1e1b4b, #0f172a 50%);
+        color: var(--text-main);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 40px 20px;
+        box-sizing: border-box;
+    }
+    .container {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        padding: 40px;
+        border-radius: 20px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        width: 100%;
+        max-width: 650px;
+        margin: auto;
+    }
+    h1 {
+        margin-top: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+        text-align: center;
+        background: linear-gradient(to right, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.5px;
+    }
+    p.subtitle {
+        color: var(--text-muted);
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 0.95rem;
+    }
+    .input-group {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    textarea {
+        width: 100%;
+        height: 90px;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.6);
+        color: #e2e8f0;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 1.25rem;
+        font-family: 'Courier New', Courier, monospace;
+        resize: vertical;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+    }
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .output-box {
+        width: 100%;
+        min-height: 90px;
+        padding: 16px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        box-sizing: border-box;
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 1.6rem;
+        background: rgba(30, 41, 59, 0.9);
+        cursor: pointer;
+        color: #fff;
+        overflow-y: auto;
+    }
+    .output-box:empty:before {
+        content: attr(placeholder);
+        color: rgba(255, 255, 255, 0.3);
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 1.25rem;
+    }
+    .controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+    .toggle {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+    }
+    .toggle input {
+        margin-right: 8px;
+        cursor: pointer;
+    }
+    .arrow {
+        text-align: center;
+        font-size: 20px;
+        color: var(--primary);
+        margin: -5px 0 15px;
+        opacity: 0.8;
+    }
+    .btn {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 25px;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+    }
+    .btn:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-1px);
+    }
+    .btn:active {
+        transform: translateY(1px);
+    }
+    .btn.success {
+        background-color: var(--accent) !important;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+    }
+    .examples {
+        margin-top: 30px;
+        border-top: 1px solid var(--border-color);
+        padding-top: 20px;
+    }
+    .examples h3 {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-top: 0;
+        font-weight: 500;
+        margin-bottom: 15px;
+    }
+    .examples-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    .example-btn {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: #cbd5e1;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: monospace;
+        font-size: 0.9rem;
+        transition: background 0.2s;
+        text-align: left;
+    }
+    .example-btn:hover {
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+    }
+
+    /* HISTORIAL CSS */
+    .history-container {
+        margin-top: 30px;
+        border-top: 1px solid var(--border-color);
+        padding-top: 20px;
+    }
+    .history-container h3 {
+        font-size: 1rem;
+        color: var(--text-main);
+        margin-top: 0;
+        font-weight: 600;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .history-empty {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-style: italic;
+    }
+    .history-item {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.2s;
+    }
+    .history-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+    .history-content {
+        flex: 1;
+        margin-right: 15px;
+        overflow: hidden;
+    }
+    .history-original {
+        font-family: monospace;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 6px;
+    }
+    .history-converted {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 1.3rem;
+        color: #fff;
+    }
+    .history-copy-btn {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    .history-copy-btn:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+    .history-copy-btn.success {
+        background: var(--accent) !important;
+        color: white !important;
+        border-color: var(--accent) !important;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✨ LaTeX ➜ Google Docs Premium</h1>
+    <p class="subtitle">Transforma ecuaciones en tipografía real usando HTML y portapapeles enriquecido.</p>
+    
+    <div class="input-group">
+        <textarea id="input" placeholder="Ejemplo: $L_{in} + L_{out}$"></textarea>
+    </div>
+    
+    <div class="controls">
+        <label class="toggle">
+            <input type="checkbox" id="mathItalicCheck" checked>
+            Activar fuente matemática (cursiva)
+        </label>
+    </div>
+    
+    <div class="arrow">▼</div>
+    
+    <div class="input-group">
+        <div id="output" class="output-box" placeholder="El resultado perfecto aparecerá aquí..."></div>
+    </div>
+    
+    <button class="btn" id="copyBtn">📋 Copiar Fórmula Mágica</button>
+    
+    <div class="examples">
+        <h3>💡 Pruébalo con un clic:</h3>
+        <div class="examples-grid">
+            <button class="example-btn" onclick="setExample(this)">$k \in \{1, \ldots, 7\}$</button>
+            <button class="example-btn" onclick="setExample(this)">$H \times W, \hat{Y}_k$</button>
+            <button class="example-btn" onclick="setExample(this)">\alpha^2 + \beta^2 = \gamma_{max}</button>
+            <button class="example-btn" onclick="setExample(this)">f(x) = \sin(x) + C</button>
+        </div>
+    </div>
+
+    <div class="history-container">
+        <h3>🕒 Historial Reciente (Últimos 10)</h3>
+        <div id="historyList">
+            <p class="history-empty">No hay conversiones recientes. Copia una fórmula y aparecerá aquí.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const unicodeMap = {
+        '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\Gamma': 'Γ', '\\delta': 'δ', '\\Delta': 'Δ',
+        '\\epsilon': 'ε', '\\zeta': 'ζ', '\\eta': 'η', '\\theta': 'θ', '\\Theta': 'Θ', '\\iota': 'ι',
+        '\\kappa': 'κ', '\\lambda': 'λ', '\\Lambda': 'Λ', '\\mu': 'μ', '\\nu': 'ν', '\\xi': 'ξ', '\\Xi': 'Ξ',
+        '\\pi': 'π', '\\Pi': 'Π', '\\rho': 'ρ', '\\sigma': 'σ', '\\Sigma': 'Σ', '\\tau': 'τ', '\\upsilon': 'υ',
+        '\\phi': 'φ', '\\Phi': 'Φ', '\\chi': 'χ', '\\psi': 'ψ', '\\Psi': 'Ψ', '\\omega': 'ω', '\\Omega': 'Ω',
+        '\\times': '×', '\\cdot': '⋅', '\\pm': '±', '\\mp': '∓', '\\div': '÷', '\\approx': '≈',
+        '\\neq': '≠', '\\leq': '≤', '\\geq': '≥', '\\equiv': '≡', '\\infty': '∞', '\\rightarrow': '→',
+        '\\leftarrow': '←', '\\leftrightarrow': '↔', '\\Rightarrow': '⇒', '\\Leftarrow': '⇐', '\\in': '∈',
+        '\\partial': '∂', '\\nabla': '∇', '\\sum': '∑', '\\prod': '∏', '\\int': '∫', '\\degree': '°',
+        '\\circ': '∘', '\\ldots': '…', '\\dots': '…', '\\{': '{', '\\}': '}', '\\emptyset': '∅',
+        '\\forall': '∀', '\\exists': '∃', '\\subset': '⊂', '\\supset': '⊃', '\\subseteq': '⊆',
+        '\\supseteq': '⊇', '\\cup': '∪', '\\cap': '∩'
+    };
+
+    const mathItalic = {
+        "A": "𝐴", "B": "𝐵", "C": "𝐶", "D": "𝐷", "E": "𝐸", "F": "𝐹", "G": "𝐺", "H": "𝐻", "I": "𝐼", "J": "𝐽", 
+        "K": "𝐾", "L": "𝐿", "M": "𝑀", "N": "𝑁", "O": "𝑂", "P": "𝑃", "Q": "𝑄", "R": "𝑅", "S": "𝑆", "T": "𝑇", 
+        "U": "𝑈", "V": "𝑉", "W": "𝑊", "X": "𝑋", "Y": "𝑌", "Z": "𝑍", 
+        "a": "𝑎", "b": "𝑏", "c": "𝑐", "d": "𝑑", "e": "𝑒", "f": "𝑓", "g": "𝑔", "h": "ℎ", "i": "𝑖", "j": "𝑗", 
+        "k": "𝑘", "l": "𝑙", "m": "𝑚", "n": "𝑛", "o": "𝑜", "p": "𝑝", "q": "𝑞", "r": "𝑟", "s": "𝑠", "t": "𝑡", 
+        "u": "𝑢", "v": "𝑣", "w": "𝑤", "x": "𝑥", "y": "𝑦", "z": "𝑧", 
+        "α": "𝛼", "β": "𝛽", "γ": "𝛾", "δ": "𝛿", "ε": "𝜀", "ζ": "𝜁", "η": "𝜂", "θ": "𝜃", "ι": "𝜄", "κ": "𝜅", 
+        "λ": "𝜆", "μ": "𝜇", "ν": "𝜈", "ξ": "𝜉", "π": "𝜋", "ρ": "𝜌", "σ": "𝜎", "τ": "𝜏", "υ": "𝜐", "φ": "𝜙", 
+        "χ": "𝜒", "ψ": "𝜓", "ω": "𝜔", 
+        "Γ": "𝛤", "Δ": "𝛥", "Θ": "𝛩", "Λ": "𝛬", "Ξ": "𝛯", "Π": "𝛱", "Σ": "𝛴", "Φ": "𝛷", "Ψ": "𝛹", "Ω": "𝛺"
+    };
+
+    const input = document.getElementById('input');
+    const output = document.getElementById('output');
+    const copyBtn = document.getElementById('copyBtn');
+    const mathItalicCheck = document.getElementById('mathItalicCheck');
+
+    // Historial (máximo 10)
+    let historyData = [];
+
+    function convertLatexToUnicode(text) {
+        text = text.replace(/\$/g, '');
+        text = text.replace(/\\\(/g, '').replace(/\\\)/g, '');
+        
+        const textBlocks = [];
+        text = text.replace(/\\text\s*\{([^}]+)\}/g, (match, p1) => {
+            textBlocks.push(p1);
+            return `##TEXT${textBlocks.length - 1}##`;
+        });
+        text = text.replace(/\\mathrm\s*\{([^}]+)\}/g, (match, p1) => {
+            textBlocks.push(p1);
+            return `##TEXT${textBlocks.length - 1}##`;
+        });
+
+        // Acentos matemáticos (hat, tilde, bar, vec)
+        text = text.replace(/\\hat\s*\{([^}]+)\}/g, '$1\u0302');
+        text = text.replace(/\\hat\s*([a-zA-Z])/g, '$1\u0302');
+        text = text.replace(/\\tilde\s*\{([^}]+)\}/g, '$1\u0303');
+        text = text.replace(/\\tilde\s*([a-zA-Z])/g, '$1\u0303');
+        text = text.replace(/\\bar\s*\{([^}]+)\}/g, '$1\u0304');
+        text = text.replace(/\\bar\s*([a-zA-Z])/g, '$1\u0304');
+        text = text.replace(/\\vec\s*\{([^}]+)\}/g, '$1\u20D7');
+        text = text.replace(/\\vec\s*([a-zA-Z])/g, '$1\u20D7');
+
+        for (let key in unicodeMap) {
+            let regex = new RegExp(key.replace(/\\/g, '\\\\') + '(?![a-zA-Z])', 'g');
+            text = text.replace(regex, unicodeMap[key]);
+        }
+        
+        // Ahora usamos <sub> y <sup> de HTML en lugar de caracteres raros de Unicode!
+        text = text.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+        text = text.replace(/_([a-zA-Z0-9+\-=()])/g, '<sub>$1</sub>');
+        
+        text = text.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+        text = text.replace(/\^([a-zA-Z0-9+\-=()])/g, '<sup>$1</sup>');
+        
+        if (mathItalicCheck.checked) {
+            // Guardar etiquetas HTML para no romperlas
+            const tags = [];
+            text = text.replace(/<\/?s(?:ub|up)>/g, (match) => {
+                tags.push(match);
+                return `@@${tags.length - 1}@@`;
+            });
+
+            const keepWords = ['sin', 'cos', 'tan', 'log', 'ln', 'max', 'min', 'lim', 'exp', 'det', 'mod', 'CSI', 'dBZ'];
+            keepWords.forEach((w, i) => {
+                let r = new RegExp('\\b' + w + '\\b', 'g');
+                text = text.replace(r, `%%${i}%%`);
+            });
+            
+            let res = '';
+            for (let i = 0; i < text.length; i++) {
+                let char = text[i];
+                res += mathItalic[char] ? mathItalic[char] : char;
+            }
+            text = res;
+            
+            keepWords.forEach((w, i) => {
+                text = text.replace(new RegExp(`%%${i}%%`, 'g'), w);
+            });
+
+            // Restaurar etiquetas
+            text = text.replace(/@@(\d+)@@/g, (match, p1) => tags[parseInt(p1)]);
+        }
+
+        // Restaurar bloques de texto \text{} y \mathrm{}
+        text = text.replace(/##TEXT(\d+)##/g, (match, p1) => textBlocks[parseInt(p1)]);
+        
+        return text.trim();
+    }
+
+    function processInput() {
+        output.innerHTML = convertLatexToUnicode(input.value);
+        if (copyBtn.classList.contains('success')) {
+            copyBtn.classList.remove('success');
+            copyBtn.innerText = '📋 Copiar Fórmula Mágica';
+        }
+    }
+
+    input.addEventListener('input', processInput);
+    mathItalicCheck.addEventListener('change', processInput);
+
+    // FUNCIÓN DE COPIADO ENRIQUECIDO (Calibri 14)
+    function executeRichCopy(htmlContent) {
+        // Create a temporary hidden div to select and copy
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = htmlContent;
+        tempDiv.style.position = 'absolute';
+        tempDiv.style.left = '-9999px';
+        tempDiv.style.color = '#000000';
+        tempDiv.style.fontFamily = 'Calibri, sans-serif';
+        tempDiv.style.fontSize = '14pt';
+        
+        document.body.appendChild(tempDiv);
+        
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(tempDiv);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        
+        document.execCommand('copy');
+        
+        selection.removeAllRanges();
+        document.body.removeChild(tempDiv);
+    }
+
+    // MANEJO DE HISTORIAL
+    function renderHistory() {
+        const list = document.getElementById('historyList');
+        if (historyData.length === 0) return;
+        
+        list.innerHTML = '';
+        historyData.forEach((item) => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            
+            const content = document.createElement('div');
+            content.className = 'history-content';
+            
+            const orig = document.createElement('div');
+            orig.className = 'history-original';
+            orig.innerText = item.original;
+            
+            const conv = document.createElement('div');
+            conv.className = 'history-converted';
+            conv.innerHTML = item.html;
+            
+            content.appendChild(orig);
+            content.appendChild(conv);
+            
+            const btn = document.createElement('button');
+            btn.className = 'history-copy-btn';
+            btn.innerText = '📋 Copiar';
+            btn.onclick = () => {
+                executeRichCopy(item.html);
+                btn.classList.add('success');
+                btn.innerText = '✅ Copiado';
+                setTimeout(() => {
+                    btn.classList.remove('success');
+                    btn.innerText = '📋 Copiar';
+                }, 2000);
+            };
+            
+            div.appendChild(content);
+            div.appendChild(btn);
+            
+            list.appendChild(div);
+        });
+    }
+
+    function addToHistory(original, html) {
+        if (!original.trim() || !html.trim()) return;
+        // Evitar duplicados consecutivos
+        if (historyData.length > 0 && historyData[0].original === original) return;
+        
+        historyData.unshift({ original, html });
+        if (historyData.length > 10) historyData.pop();
+        renderHistory();
+    }
+
+    function copyToClipboard() {
+        if (output.innerHTML.trim() === '') return;
+        
+        executeRichCopy(output.innerHTML);
+        addToHistory(input.value, output.innerHTML);
+
+        copyBtn.classList.add('success');
+        copyBtn.innerText = '✅ ¡Fórmula Copiada!';
+        setTimeout(() => {
+            copyBtn.classList.remove('success');
+            copyBtn.innerText = '📋 Copiar Fórmula Mágica';
+        }, 2000);
+    }
+
+    copyBtn.addEventListener('click', copyToClipboard);
+    output.addEventListener('click', copyToClipboard);
+
+    function setExample(elem) {
+        input.value = elem.innerText;
+        processInput();
+    }
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# LaTeX a Google Docs Premium ✨
+# LaTeX a Google Docs Premium 
 
 Una herramienta web súper ligera y rápida (en un solo archivo HTML) para convertir expresiones matemáticas de LaTeX directamente en texto enriquecido que puede pegarse perfectamente en Google Docs, Microsoft Word u otros procesadores de texto, sin necesidad de instalar extensiones.
 
